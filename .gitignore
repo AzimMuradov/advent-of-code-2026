@@ -1,0 +1,8 @@
+.gradle
+.idea/*
+!.idea/fileTemplates/
+!.idea/file.template.settings.xml
+.kotlin/
+build
+src/**/*.txt
+local.properties
