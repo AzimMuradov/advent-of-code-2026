@@ -125,6 +125,18 @@ operator fun Pos.minus(other: Pos) = Vec(x - other.x, y - other.y)
 
 operator fun Int.times(vec: Vec) = Vec(this * vec.x, this * vec.y)
 
+operator fun Vec.unaryPlus() = Vec(x, y)
+
+operator fun Vec.unaryMinus() = Vec(-x, -y)
+
+operator fun Vec.times(k: Int) = Vec(x * k, y * k)
+
+operator fun Vec.div(k: Int) = Vec(x / k, y / k)
+
+operator fun Vec.plus(other: Vec) = Vec(x + other.x, y + other.y)
+
+operator fun Vec.minus(other: Vec) = Vec(x - other.x, y - other.y)
+
 operator fun Rect.contains(pos: Pos) = pos.x in 0..<w && pos.y in 0..<h
 
 

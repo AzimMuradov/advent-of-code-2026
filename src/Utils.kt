@@ -15,6 +15,8 @@ fun readInputText(name: String) = Path("src/$name.txt").readText().trim()
  */
 fun readInputLines(name: String) = readInputText(name).lines()
 
+fun Vec.toAoCFormat(): String = "$x,$y"
+
 /**
  * Split string to ints using provided [separator].
  */
@@ -373,6 +375,10 @@ operator fun <T> List<List<T>>.get(pos: Pos) = this[pos.y][pos.x]
 operator fun <T> List<MutableList<T>>.set(pos: Pos, value: T) {
     this[pos.y][pos.x] = value
 }
+
+fun <T> List<T>.toPlainMap(): Map<Int, T> = mapIndexed { i, v -> i to v }.toMap()
+
+fun <T> List<T>.toInvertedMap(): Map<T, Int> = mapIndexed { i, v -> v to i }.toMap()
 
 /**
  * Converts string to md5 hash.
