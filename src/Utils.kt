@@ -351,28 +351,28 @@ inline fun <T> List<T>.iterateOrderedCombinations(b: (T, T) -> Unit) {
     }
 }
 
-inline fun <T> Iterable<Iterable<T>>.iterateMap(b: (Pos, T) -> Unit) {
+inline fun <T> Iterable<Iterable<T>>.iterateMap(b: (Vec, T) -> Unit) {
     forEachIndexed { y, line ->
         line.forEachIndexed { x, element ->
-            b(Pos(x, y), element)
+            b(Vec(x, y), element)
         }
     }
 }
 
 @JvmName("iterateMapString")
-inline fun Iterable<String>.iterateMap(b: (Pos, Char) -> Unit) {
+inline fun Iterable<String>.iterateMap(b: (Vec, Char) -> Unit) {
     forEachIndexed { y, line ->
         line.forEachIndexed { x, c ->
-            b(Pos(x, y), c)
+            b(Vec(x, y), c)
         }
     }
 }
 
-operator fun List<String>.get(pos: Pos) = this[pos.y][pos.x]
+operator fun List<String>.get(pos: Vec) = this[pos.y][pos.x]
 
-operator fun <T> List<List<T>>.get(pos: Pos) = this[pos.y][pos.x]
+operator fun <T> List<List<T>>.get(pos: Vec) = this[pos.y][pos.x]
 
-operator fun <T> List<MutableList<T>>.set(pos: Pos, value: T) {
+operator fun <T> List<MutableList<T>>.set(pos: Vec, value: T) {
     this[pos.y][pos.x] = value
 }
 

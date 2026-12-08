@@ -1,32 +1,4 @@
 @JvmInline
-value class Pos private constructor(private val packedValue: Long) {
-
-    constructor(x: Int, y: Int) : this((x.toLong() shl 32) or (y.toLong() and 0xFFFFFFFF))
-
-
-    val x: Int get() = (packedValue shr 32).toInt()
-
-    val y: Int get() = (packedValue and 0xFFFFFFFF).toInt()
-
-
-    operator fun component1(): Int = x
-
-    operator fun component2(): Int = y
-
-
-    fun copy(x: Int = this.x, y: Int = this.y): Pos = Pos(x, y)
-
-
-    override fun toString(): String = "(x=$x, y=$y)"
-
-
-    companion object {
-
-        val ZERO: Pos = Pos(x = 0, y = 0)
-    }
-}
-
-@JvmInline
 value class Vec private constructor(private val packedValue: Long) {
 
     constructor(x: Int, y: Int) : this((x.toLong() shl 32) or (y.toLong() and 0xFFFFFFFF))
@@ -116,18 +88,13 @@ value class Rect private constructor(private val packedValue: Long) {
 
 // Operators
 
-operator fun Pos.plus(vec: Vec) = Pos(x + vec.x, y + vec.y)
-
-operator fun Pos.minus(vec: Vec) = Pos(x - vec.x, y - vec.y)
-
-
-operator fun Pos.minus(other: Pos) = Vec(x - other.x, y - other.y)
-
-operator fun Int.times(vec: Vec) = Vec(this * vec.x, this * vec.y)
+// Vec
 
 operator fun Vec.unaryPlus() = Vec(x, y)
 
 operator fun Vec.unaryMinus() = Vec(-x, -y)
+
+operator fun Int.times(vec: Vec) = Vec(this * vec.x, this * vec.y)
 
 operator fun Vec.times(k: Int) = Vec(x * k, y * k)
 
@@ -137,15 +104,12 @@ operator fun Vec.plus(other: Vec) = Vec(x + other.x, y + other.y)
 
 operator fun Vec.minus(other: Vec) = Vec(x - other.x, y - other.y)
 
-operator fun Rect.contains(pos: Pos) = pos.x in 0..<w && pos.y in 0..<h
+// Rect
+
+operator fun Rect.contains(pos: Vec) = pos.x in 0..<w && pos.y in 0..<h
 
 
 // Pair interop
-
-fun Pos.toPair(): Pair<Int, Int> = x to y
-
-fun Pair<Int, Int>.toPos(): Pos = Pos(first, second)
-
 
 fun Vec.toPair(): Pair<Int, Int> = x to y
 
@@ -159,20 +123,20 @@ fun Pair<Int, Int>.toRect(): Rect = Rect(first, second)
 
 // Other
 
-fun positionsList(a: Pos, b: Pos): List<Pos> {
+fun positionsList(a: Vec, b: Vec): List<Vec> {
     val (fromX, toX) = if (a.x < b.x) a.x to b.x else b.x to a.x
     val (fromY, toY) = if (a.y < b.y) a.y to b.y else b.y to a.y
 
-    return (fromX..toX).flatMap { x -> (fromY..toY).map { y -> Pos(x, y) } }
+    return (fromX..toX).flatMap { x -> (fromY..toY).map { y -> Vec(x, y) } }
 }
 
-fun positionsSeq(a: Pos, b: Pos): Sequence<Pos> = sequence {
+fun positionsSeq(a: Vec, b: Vec): Sequence<Vec> = sequence {
     val (fromX, toX) = if (a.x < b.x) a.x to b.x else b.x to a.x
     val (fromY, toY) = if (a.y < b.y) a.y to b.y else b.y to a.y
 
     for (x in fromX..toX) {
         for (y in fromY..toY) {
-            yield(Pos(x, y))
+            yield(Vec(x, y))
         }
     }
 }
