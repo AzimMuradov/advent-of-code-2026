@@ -1,26 +1,4 @@
-data class SystemOfEquationsVec(val equations: List<Pair<List<Int>, Vec>>) {
-
-//    override fun toString(): String {
-//        val padLength = equations.maxOf { equation ->
-//            equation.map(Int::toString).maxOf(String::length)
-//        }
-//        return equations.withIndex().joinToString("\n") { (i, equation) ->
-//            val (leftBorder, rightBorder) = when (i) {
-//                0 -> "/" to "\\"
-//                equations.lastIndex -> "\\" to "/"
-//                else -> "|" to "|"
-//            }
-//            val (coefficients, value) = equation
-//                .map(Int::toString)
-//                .map { it.padStart(padLength) }
-//                .splitAt(equation.lastIndex)
-//
-//            val lineParts = listOf(leftBorder) + coefficients + listOf("|") + value + listOf(rightBorder)
-//
-//            lineParts.joinToString(" ")
-//        }
-//    }
-}
+data class SystemOfEquationsVec(val equations: List<Pair<List<Int>, Vec>>)
 
 
 sealed class SolutionVec {

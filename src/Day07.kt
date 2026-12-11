@@ -5,72 +5,70 @@ fun main() {
     fun parseInput(text: String): List<LocationInstruction> = text.lines().map { line ->
         when {
             " is at " in line -> {
-                val (x, posStr) = line.split(" is at ")
-                At(x, pos = posStr.toInts(separator = ",").toPair().toVec())
+                val (x, posText) = line.split(" is at ")
+                At(x, pos = posText.toInts(separator = ",").toPair().toVec())
             }
 
             " from " in line -> {
-                val (y, vecAndX) = line.split(" is ")
-                val (vecStr, x) = vecAndX.split(" from ")
-                From(y, x, vecStr.toInts(separator = ",").toPair().toVec())
+                val (y, vecAndXText) = line.split(" is ")
+                val (vecText, x) = vecAndXText.split(" from ")
+                From(y, x, vec = vecText.toInts(separator = ",").toPair().toVec())
             }
 
             else -> {
-                val (z, xAndY) = line.split(" is between ")
-                val (x, y) = xAndY.split(" and ")
+                val (z, xAndYText) = line.split(" is between ")
+                val (x, y) = xAndYText.split(" and ")
                 Between(z, x, y)
             }
         }
     }
 
-    fun findAllPossibleLocations(instructions: List<LocationInstruction>): Map<String, Vec> {
-        val locs = instructions.flatMapTo(mutableSetOf()) {
-            when (it) {
-                is At -> listOf(it.x)
-                is Between -> listOf(it.x, it.y, it.z)
-                is From -> listOf(it.x, it.y)
+    fun findAllPossibleLocations(locationInstructions: List<LocationInstruction>): Map<String, Vec> {
+        val idsToLocs = locationInstructions.flatMapTo(mutableSetOf()) { ins ->
+            when (ins) {
+                is At -> listOf(ins.x)
+                is Between -> listOf(ins.x, ins.y, ins.z)
+                is From -> listOf(ins.x, ins.y)
             }
         }.toList()
-        val locsToIds = locs.toInvertedMap()
+        val locsToIds = idsToLocs.toInvertedMap()
 
-        val equations = instructions.map {
-            val eq = MutableList(locsToIds.size) { 0 }
-            when (it) {
+        val equations = locationInstructions.map { ins ->
+            val eq = MutableList(idsToLocs.size) { 0 }
+            when (ins) {
                 is At -> eq.apply {
-                    set(locsToIds.getValue(it.x), 1)
-                } to it.pos
+                    set(locsToIds.getValue(ins.x), 1)
+                } to ins.pos
 
                 is Between -> eq.apply {
-                    set(locsToIds.getValue(it.z), 2)
-                    set(locsToIds.getValue(it.x), -1)
-                    set(locsToIds.getValue(it.y), -1)
+                    set(locsToIds.getValue(ins.z), 2)
+                    set(locsToIds.getValue(ins.x), -1)
+                    set(locsToIds.getValue(ins.y), -1)
                 } to Vec.ZERO
 
                 is From -> eq.apply {
-                    set(locsToIds.getValue(it.y), 1)
-                    set(locsToIds.getValue(it.x), -1)
-                } to it.vec
+                    set(locsToIds.getValue(ins.y), 1)
+                    set(locsToIds.getValue(ins.x), -1)
+                } to ins.vec
             }
         }
 
         return when (val solution = SystemOfEquationsVec(equations).solve()) {
+            is SolutionVec.One -> solution.values.toPlainMap()
+
             is SolutionVec.Multiple -> solution.dependentVariableEquations
                 .filterValues { (coefficients, _, _) -> coefficients.all { it.value == 0 } }
                 .mapValues { (_, depVarEq) -> depVarEq.value / depVarEq.divisor }
 
-            is SolutionVec.One -> solution.values.toPlainMap()
-
             SolutionVec.None -> error("unreachable")
-        }.mapKeys { (i, _) -> locs[i] }
+        }.mapKeys { (id, _) -> idsToLocs[id] }
     }
 
-    fun part1(locationCoordinates: Map<String, Vec>): String {
-        return locationCoordinates.getValue("SHOVEL").toAoCFormat()
-    }
+    fun part1(locationCoordinates: Map<String, Vec>): String =
+        locationCoordinates.getValue("SHOVEL").toAoCFormat()
 
-    fun part2(locationCoordinates: Map<String, Vec>): String {
-        return locationCoordinates.getValue("X").toAoCFormat()
-    }
+    fun part2(locationCoordinates: Map<String, Vec>): String =
+        locationCoordinates.getValue("X").toAoCFormat()
 
 
     run {
@@ -84,7 +82,7 @@ fun main() {
                 SHOVEL is between F and C
                 F is at 9960,13817
                 D is between E and B
-            """.trimIndent()
+            """.trimIndent(),
         )
         val locationCoordinates = findAllPossibleLocations(testInput)
         test1(expected = "10185,13797", actual = part1(locationCoordinates))

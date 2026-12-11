@@ -3,28 +3,21 @@ fun main() {
 
     fun calcMinNumberOfInstructions(barcode: String): Int = (1..barcode.length).first { n ->
         val instructions = barcode.substring(0, n).toMutableList()
-        var areCorrect = true
         for ((i, color) in barcode.withIndex()) {
             when {
                 color == '?' -> {}
                 instructions[i % n] == '?' -> instructions[i % n] = color
-                instructions[i % n] != color -> {
-                    areCorrect = false
-                    break
-                }
+                instructions[i % n] != color -> return@first false
             }
         }
-        return@first areCorrect
+        return@first true
     }
 
-    fun part1(barcodes: List<String>): Int {
-        return barcodes.sumOf(::calcMinNumberOfInstructions)
-    }
+    fun part1(barcodes: List<String>): Int = barcodes.sumOf(::calcMinNumberOfInstructions)
 
-    fun part2(splitBarcode: List<String>): Int {
-        val barcode = splitBarcode.joinToString(separator = "")
-        return calcMinNumberOfInstructions(barcode)
-    }
+    fun part2(splitBarcode: List<String>): Int = calcMinNumberOfInstructions(
+        barcode = splitBarcode.joinToString(separator = ""),
+    )
 
 
     val puzzleInput = parseInput(readInputText("day-04-input"))
@@ -40,9 +33,9 @@ fun main() {
                     ??bg?v??
                     ??b?????
                     ???
-                """.trimIndent()
-            )
-        )
+                """.trimIndent(),
+            ),
+        ),
     )
     part1(puzzleInput).println()
 
@@ -65,9 +58,9 @@ fun main() {
                     ??
                     ?????
                     ?r??v?r
-                """.trimIndent()
-            )
-        )
+                """.trimIndent(),
+            ),
+        ),
     )
     part2(puzzleInput).println()
 }

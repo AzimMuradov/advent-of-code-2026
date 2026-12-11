@@ -1,11 +1,9 @@
 fun main() {
-    fun parseInput(text: String): List<Long> {
-        return text.toLongs(separator = "\n")
-    }
+    fun parseInput(text: String): List<Long> = text.toLongs(separator = "\n")
 
     fun idsSortedByCommonality(ids: List<Long>): List<Long> {
         val counted = ids.groupingBy { it }.eachCount().entries
-        return counted.sortedBy { it.value }.map { it.key }
+        return counted.sortedBy { (_, count) -> count }.map { (id, _) -> id }
     }
 
     fun part1(ids: List<Long>): Long = idsSortedByCommonality(ids).takeLast(3).product()
@@ -36,7 +34,7 @@ fun main() {
             43
             43
             76
-        """.trimIndent()
+        """.trimIndent(),
     )
     val puzzleInput = parseInput(readInputText("day-01-input"))
 

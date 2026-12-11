@@ -4,10 +4,10 @@ import kotlin.math.sqrt
 
 fun main() {
     fun parseInput(text: String): PasswordGeneratorConfig {
-        val (seed, passwordStart, passwordLength) = text.lines().map { line ->
+        val (seed, passwordStartText, passwordLengthText) = text.lines().map { line ->
             line.split(": ").last()
         }
-        return PasswordGeneratorConfig(seed, passwordStart.toInt(), passwordLength.toInt())
+        return PasswordGeneratorConfig(seed, passwordStartText.toInt(), passwordLengthText.toInt())
     }
 
     fun part1(config: PasswordGeneratorConfig): String {
@@ -23,7 +23,10 @@ fun main() {
             }
         }
 
-        return generated.substring(passwordStart, passwordStart + passwordLength)
+        return generated.substring(
+            startIndex = passwordStart,
+            endIndex = passwordStart + passwordLength,
+        )
     }
 
     fun part2(config: PasswordGeneratorConfig): String {
@@ -49,14 +52,14 @@ fun main() {
         }
 
         val generatedTailPart = generatedHeadPart.substring(
-            (lastStep - 1).toInt(),
-            ((lastStep - 1) + lastStep).toInt(),
+            startIndex = (lastStep - 1).toInt(),
+            endIndex = ((lastStep - 1) + lastStep).toInt(),
         ).reversed()
         val tailPartPasswordStart = passwordStart - (seed.length + ((lastStep - 1) * ((lastStep - 1) + 1) / 2))
 
         return generatedTailPart.substring(
-            tailPartPasswordStart.toInt(),
-            tailPartPasswordStart.toInt() + passwordLength,
+            startIndex = tailPartPasswordStart.toInt(),
+            endIndex = tailPartPasswordStart.toInt() + passwordLength,
         )
     }
 
@@ -66,7 +69,7 @@ fun main() {
             Seed: abcde
             Password start: 60
             Password length: 8
-        """.trimIndent()
+        """.trimIndent(),
     )
     val puzzleInput = parseInput(readInputText("day-08-input"))
 

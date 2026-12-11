@@ -2,7 +2,7 @@ fun main() {
     fun parseInput(text: String): List<String> = text.lines()
 
     /*
-     * side - AB
+     * Top-right side - AB
      *
      * .A...
      * ....B
@@ -10,11 +10,11 @@ fun main() {
      * D....
      * ...C.
      */
-    fun countSquares(map: List<String>, side: Vec): Int {
-        var cnt = 0
+    fun countSquares(map: List<String>, topRightSide: Vec): Int {
         val (w, h) = map.rect()
-        val (vx, vy) = side
+        val (vx, vy) = topRightSide
 
+        var cnt = 0
         for (x in vy..<w - vx) {
             for (y in 0..<h - (vx + vy)) {
                 if (
@@ -31,20 +31,22 @@ fun main() {
     }
 
     fun part1(map: List<String>): Long {
-        var cnt = 0L
         val (w, _) = map.rect()
-        for (n in 1..w) {
-            cnt += countSquares(map, Vec(n, 0))
+
+        var cnt = 0L
+        for (x in 1..w) {
+            cnt += countSquares(map, topRightSide = Vec(x, y = 0))
         }
         return cnt
     }
 
     fun part2(map: List<String>): Long {
-        var cnt = 0L
         val (w, h) = map.rect()
+
+        var cnt = 0L
         for (vx in 1..w) {
             for (vy in 0..h) {
-                cnt += countSquares(map, Vec(vx, vy))
+                cnt += countSquares(map, topRightSide = Vec(vx, vy))
             }
         }
         return cnt
@@ -63,9 +65,9 @@ fun main() {
                     ##.##
                     .#.#.
                     .##.#
-                """.trimIndent()
-            )
-        )
+                """.trimIndent(),
+            ),
+        ),
     )
     test1(
         expected = 2,
@@ -77,9 +79,9 @@ fun main() {
                     .....
                     #.##.
                     ..##.
-                """.trimIndent()
-            )
-        )
+                """.trimIndent(),
+            ),
+        ),
     )
     test1(
         expected = 30,
@@ -91,9 +93,9 @@ fun main() {
                     #####
                     #####
                     #####
-                """.trimIndent()
-            )
-        )
+                """.trimIndent(),
+            ),
+        ),
     )
     part1(puzzleInput).println()
 
@@ -107,9 +109,9 @@ fun main() {
                     ##.##
                     .#.#.
                     .##.#
-                """.trimIndent()
-            )
-        )
+                """.trimIndent(),
+            ),
+        ),
     )
     test2(
         expected = 196,
@@ -123,9 +125,9 @@ fun main() {
                     #######
                     #######
                     #######
-                """.trimIndent()
-            )
-        )
+                """.trimIndent(),
+            ),
+        ),
     )
     part2(puzzleInput).println()
 }

@@ -1,82 +1,59 @@
-private sealed interface MicrowaveButton {
+import FancyMicrowaveButton.*
 
-    operator fun invoke(number: Int): Int
-
-
-    data class Append(val digit: Char) : MicrowaveButton {
-        override operator fun invoke(number: Int): Int = "$number$digit".toInt()
-    }
-
-    data class Multiply(val digit: Char) : MicrowaveButton {
-        override operator fun invoke(number: Int): Int = number * digit.digitToInt()
-    }
-
-    data class Divide(val digit: Char) : MicrowaveButton {
-        override operator fun invoke(number: Int): Int = number / digit.digitToInt()
-    }
-
-    data class Replace(val a: Char, val b: Char) : MicrowaveButton {
-        override operator fun invoke(number: Int): Int = number.toString().replace(oldChar = a, newChar = b).toInt()
-    }
-
-    data object Octal : MicrowaveButton {
-        override operator fun invoke(number: Int): Int = number.toString(radix = 8).toInt()
-    }
-
-    data object Backspace : MicrowaveButton {
-        override operator fun invoke(number: Int): Int {
-            val s = number.toString().dropLast(1)
-            return if (s.isEmpty()) 0 else s.toInt()
-        }
-    }
-}
 
 fun main() {
-    fun parseInput(text: String): Set<MicrowaveButton> = text.split(" ").mapTo(mutableSetOf()) { buttonStr ->
-        val cmd = buttonStr.removeSurrounding(length = 1)
+    fun parseInput(text: String): Set<FancyMicrowaveButton> = text.split(" ").mapTo(mutableSetOf()) { buttonText ->
+        val cmdText = buttonText.removeSurrounding(length = 1)
         when {
-            cmd == "oct" -> MicrowaveButton.Octal
+            cmdText == "oct" -> Octal
 
-            cmd == "bksp" -> MicrowaveButton.Backspace
+            cmdText == "bksp" -> Backspace
 
-            cmd.first() == '*' -> MicrowaveButton.Multiply(digit = cmd.last())
+            cmdText.first() == '*' -> Multiply(a = cmdText.drop(n = 1).toInt())
 
-            cmd.first() == '/' -> MicrowaveButton.Divide(digit = cmd.last())
+            cmdText.first() == '/' -> Divide(a = cmdText.drop(n = 1).toInt())
 
-            "->" in cmd -> {
-                val (a, b) = cmd.split("->").map(String::first)
-                MicrowaveButton.Replace(a, b)
+            "->" in cmdText -> {
+                val (a, b) = cmdText.split("->")
+                Replace(a, b)
             }
 
-            else -> MicrowaveButton.Append(digit = cmd.first())
+            else -> Append(a = cmdText.toInt())
         }
     }
 
-    fun part1(buttons: Set<MicrowaveButton>): Long {
-        val nums = mutableSetOf<Int>()
+    fun part1(buttons: Set<FancyMicrowaveButton>): Long {
+        val reachableNumbers = mutableSetOf<Int>()
+
+        val initiallyDisplayedValue = 0.also(reachableNumbers::add)
         for (btn1 in buttons) {
+            val displayedValue1 = btn1(initiallyDisplayedValue).also(reachableNumbers::add)
             for (btn2 in buttons) {
+                val displayedValue2 = btn2(displayedValue1).also(reachableNumbers::add)
                 for (btn3 in buttons) {
-                    nums += btn3(btn2(btn1(0)))
+                    reachableNumbers += btn3(displayedValue2)
                 }
             }
         }
-        return nums.sumOf(Int::toLong)
+
+        return reachableNumbers.sumOf(Int::toLong)
     }
 
-    fun part2(buttons: Set<MicrowaveButton>): Long {
-        val nums = mutableSetOf(0)
-        var wave = setOf(0)
-        while (wave.isNotEmpty()) {
-            wave = wave
+    fun part2(buttons: Set<FancyMicrowaveButton>): Long {
+        val reachableNumbers = mutableSetOf<Int>()
+
+        var front = setOf(0)
+        while (front.isNotEmpty()) {
+            reachableNumbers += front
+            front = front
                 .asSequence()
-                .flatMap { num -> buttons.asSequence().map { btn -> btn(num) } }
-                .filter { num -> "$num".length <= 4 }
-                .filterNot(nums::contains)
+                .flatMap { displayedValue -> buttons.asSequence().map { btn -> btn(displayedValue) } }
+                .filter { displayedValue -> "$displayedValue".length <= 4 }
+                .filterNot(reachableNumbers::contains)
                 .toSet()
-            nums += wave
         }
-        return nums.sumOf(Int::toLong)
+
+        return reachableNumbers.sumOf(Int::toLong)
     }
 
 
@@ -88,4 +65,35 @@ fun main() {
 
     test2(expected = 35332647, actual = part2(testInput))
     part2(puzzleInput).println()
+}
+
+
+private sealed interface FancyMicrowaveButton {
+
+    operator fun invoke(displayedValue: Int): Int
+
+
+    data class Append(val a: Int) : FancyMicrowaveButton {
+        override operator fun invoke(displayedValue: Int): Int = "$displayedValue$a".toInt()
+    }
+
+    data class Multiply(val a: Int) : FancyMicrowaveButton {
+        override operator fun invoke(displayedValue: Int): Int = displayedValue * a
+    }
+
+    data class Divide(val a: Int) : FancyMicrowaveButton {
+        override operator fun invoke(displayedValue: Int): Int = displayedValue / a
+    }
+
+    data class Replace(val a: String, val b: String) : FancyMicrowaveButton {
+        override operator fun invoke(displayedValue: Int): Int = "$displayedValue".replace(a, b).toInt()
+    }
+
+    data object Octal : FancyMicrowaveButton {
+        override operator fun invoke(displayedValue: Int): Int = displayedValue.toString(radix = 8).toInt()
+    }
+
+    data object Backspace : FancyMicrowaveButton {
+        override operator fun invoke(displayedValue: Int): Int = displayedValue / 10
+    }
 }

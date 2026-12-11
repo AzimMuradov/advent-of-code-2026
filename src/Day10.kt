@@ -4,7 +4,7 @@ fun main() {
     }
 
     fun findRobots(region: List<List<Char>>): Set<Vec> = buildSet {
-        region.iterateMap { pos, obj -> if (obj == '@') add(pos) }
+        region.iterateMap { pos, tile -> if (tile == '@') add(pos) }
     }
 
     fun findShelterForRobot(region: List<List<Char>>, robot: Vec): Vec {
@@ -46,8 +46,8 @@ fun main() {
         robotToShelterList: List<Pair<Vec, Vec>>,
     ): Int {
         val minNumberOfInsInfo = buildMap {
-            region.iterateMap { pos, obj ->
-                if (obj != '#') {
+            region.iterateMap { pos, tile ->
+                if (tile != '#') {
                     this[pos] = calcMinNumberOfInstructions(
                         region,
                         robot = pos,
@@ -173,8 +173,8 @@ private class PositionsPacker(
 
         (0..<robotsCount).map { i ->
             buildList {
-                region.iterateMap { pos, obj ->
-                    if (obj != '#' && pos.x in i * subRegionW..<(i + 1) * subRegionW) {
+                region.iterateMap { pos, tile ->
+                    if (tile != '#' && pos.x in i * subRegionW..<(i + 1) * subRegionW) {
                         add(pos)
                     }
                 }

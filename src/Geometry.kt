@@ -38,7 +38,7 @@ value class Vec private constructor(private val packedValue: Long) {
             MOVE_UP,
             MOVE_DOWN,
             MOVE_RIGHT,
-            MOVE_LEFT
+            MOVE_LEFT,
         )
 
         val MOVES_4_DIAGONAL: List<Vec> = listOf(

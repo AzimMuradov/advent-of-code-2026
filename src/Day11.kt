@@ -6,7 +6,7 @@ import AssemblyInsOperation.Subtract
 
 fun main() {
     fun parseInput(text: String): List<AssemblyInstruction> = text.lines().map { line ->
-        val insSplitText = line.drop(6).split(" if ")
+        val insSplitText = line.drop(n = 6).split(" if ")
         val opText = insSplitText.first()
         val cText = insSplitText.last()
 

@@ -4,11 +4,11 @@ fun main() {
         return text.map(abcToDigit::getValue)
     }
 
-    fun part1(instructions: List<Long>): Long {
+    fun calcTotalDistance(program: List<Long>): Long {
         var distance = 0L
         var currWaypoint = 6L
 
-        for (instruction in instructions) {
+        for (instruction in program) {
             distance += if (instruction == currWaypoint) 6 else (instruction - currWaypoint + 6) % 6
             currWaypoint = instruction
         }
@@ -16,13 +16,15 @@ fun main() {
         return distance
     }
 
-    fun part2(instructions: List<Long>): Long {
-        val countedInstructions = instructions.groupingBy { it }.eachCount()
+    fun part1(program: List<Long>): Long = calcTotalDistance(program)
+
+    fun part2(program: List<Long>): Long {
+        val countedInstructions = program.groupingBy { it }.eachCount()
 
         val repeatedInstructionsCount = countedInstructions.values.sumOf { it - 1L }
-        val changingInstructions = (6L downTo 1L).filter(countedInstructions::containsKey)
+        val rearrangedProgramWithUniqueInstructions = (6L downTo 1L).filter(countedInstructions::containsKey)
 
-        return 6 * repeatedInstructionsCount + part1(changingInstructions)
+        return 6 * repeatedInstructionsCount + calcTotalDistance(program = rearrangedProgramWithUniqueInstructions)
     }
 
 
