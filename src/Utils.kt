@@ -68,6 +68,10 @@ val IntRange.size: Int get() = last - first + 1
 
 val LongRange.size: Long get() = last - first + 1
 
+val IntRange.endpoints: Pair<Int, Int> get() = first to last
+
+val LongRange.endpoints: Pair<Long, Long> get() = first to last
+
 fun <T> List<T>.workAsMut(block: MutableList<T>.() -> Unit): List<T> =
     toMutableList().apply(block)
 
@@ -350,6 +354,12 @@ inline fun <T> List<T>.iterateOrderedCombinations(b: (T, T) -> Unit) {
         }
     }
 }
+
+operator fun <A, B> Iterable<A>.times(other: Iterable<B>): Iterable<Pair<A, B>> =
+    flatMap { a -> other.map { b -> a to b } }
+
+operator fun <A, B> Sequence<A>.times(other: Sequence<B>): Sequence<Pair<A, B>> =
+    flatMap { a -> other.map { b -> a to b } }
 
 inline fun <T> Iterable<Iterable<T>>.iterateMap(b: (Vec, T) -> Unit) {
     forEachIndexed { y, line ->
